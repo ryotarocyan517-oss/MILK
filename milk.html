@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ミルク計算" />
+  <title>ミルク比率計算</title>
+  <style>
+    :root {
+      --bg: #eef2f5;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #64748b;
+      --orange: #e66a1f;
+      --orange-soft: #fff4ec;
+      --orange-border: #f7c5a1;
+      --blue: #0b6691;
+      --blue-soft: #eef7fc;
+      --blue-border: #b8ddf0;
+      --dark: #1d2733;
+      --border: #d9e2ec;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 32px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .center-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .step-btn:active { background: #f1f5f9; }
+
+    .amount-display {
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      min-width: 140px;
+      text-align: center;
+    }
+    .amount-display span {
+      font-size: 20px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .badge-auto {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .temp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .temp-btn {
+      border-radius: 12px;
+      border: 1.5px solid var(--orange-border);
+      background: var(--orange-soft);
+      color: var(--orange);
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .temp-btn .t-val { font-size: 18px; font-weight: 800; display: block; }
+    .temp-btn .t-sub { font-size: 10px; font-weight: 700; display: block; margin-top: 2px; }
+    .temp-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    .cool-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cool-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+    .cool-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--blue-border);
+      background: #fff;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cool-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .formula-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .formula-note strong { color: var(--text); }
+
+    .bar-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bar-title { font-size: 13px; font-weight: 700; }
+    .bar-title strong { font-size: 20px; font-weight: 800; margin: 0 2px; }
+    .legend {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 3px;
+      vertical-align: -1px;
+    }
+
+    .ratio-bar {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: repeating-linear-gradient(
+        -45deg,
+        #e2e8f0,
+        #e2e8f0 5px,
+        #f8fafc 5px,
+        #f8fafc 10px
+      );
+      margin-bottom: 12px;
+    }
+    .bar-hot { background: var(--orange); height: 100%; }
+    .bar-cool { background: var(--blue); height: 100%; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .step-card {
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 1.5px solid;
+    }
+    .step-card.hot {
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+    }
+    .step-card.cool {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .step-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .hot .step-pill { background: var(--orange); }
+    .cool .step-pill { background: var(--blue); }
+    .hot .step-head { color: var(--orange); }
+    .cool .step-head { color: var(--blue); }
+
+    .step-ml {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      margin: 4px 0 8px;
+    }
+    .step-ml span { font-size: 16px; font-weight: 700; margin-left: 2px; }
+
+    .spoon-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .step-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 6px 0 8px;
+      font-weight: 800;
+    }
+    .s-hot { color: var(--orange); font-size: 20px; }
+    .s-cool { color: var(--blue); font-size: 20px; }
+    .s-tag { font-size: 13px; margin-right: 4px; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      outline: none;
+      background: linear-gradient(to right, var(--orange) 0%, var(--orange) 66.3%, var(--blue) 66.3%, var(--blue) 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      padding: 0 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 1. 完成ミルク量 -->
+    <div class="card">
+      <div class="center-title">作りたい完成ミルク量を入力</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="changeMilk(-10)" aria-label="10ml減らす">−</button>
+        <div class="amount-display"><span id="milkVal" style="font-size:44px;font-weight:800;margin:0;">160</span><span>ml</span></div>
+        <button class="step-btn" onclick="changeMilk(10)" aria-label="10ml増やす">＋</button>
+      </div>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <!-- 2. 温度設定 -->
+    <div class="card">
+      <div class="row-between">
+        <div class="section-label">🌡 お湯の温度</div>
+        <div class="badge-auto" id="modeBadge">黄金比で自動計算中</div>
+      </div>
+      <div class="temp-grid">
+        <button class="temp-btn active" data-temp="70" onclick="selectTemp(70)">
+          <span class="t-val">70℃</span>
+          <span class="t-sub">お湯 +10ポイント</span>
+        </button>
+        <button class="temp-btn" data-temp="90" onclick="selectTemp(90)">
+          <span class="t-val">90℃</span>
+          <span class="t-sub">黄金比の基準</span>
+        </button>
+        <button class="temp-btn" data-temp="98" onclick="selectTemp(98)">
+          <span class="t-val">98℃</span>
+          <span class="t-sub">お湯 -5ポイント</span>
+        </button>
+      </div>
+      <div class="cool-row">
+        <div class="cool-label">湯冷まし</div>
+        <button class="cool-btn active" data-cool="room" onclick="selectCool('room')">常温 基準</button>
+        <button class="cool-btn" data-cool="fridge" onclick="selectCool('fridge')">冷蔵 お湯 +5pt</button>
+      </div>
+      <div class="formula-note" id="formulaNote">
+        黄金比 基準56.3%、70℃で+10 → お湯 <strong>66.3%</strong>
+      </div>
+    </div>
+
+    <!-- 3. 結果表示 -->
+    <div class="card">
+      <div class="bar-header">
+        <div class="bar-title">お湯＋湯冷まし合計 <strong id="totalWater">139.2</strong> ml</div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--orange)"></i>お湯</span>
+          <span><i class="dot" style="background:var(--blue)"></i>湯冷まし</span>
+          <span><i class="dot" style="background:#cbd5e1"></i>粉の分</span>
+        </div>
+      </div>
+      <div class="ratio-bar">
+        <div class="bar-hot" id="barHot"></div>
+        <div class="bar-cool" id="barCool"></div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card hot">
+          <div class="step-head"><span class="step-pill">STEP 1</span> お湯</div>
+          <div class="step-ml"><span id="hotMl" style="font-size:34px;font-weight:800;margin:0;">92.3</span><span>ml</span></div>
+          <div class="spoon-box" id="hotSpoon">大さじ6杯＋小さじ0.5杯</div>
+          <div class="step-sub" id="hotSub">スプーンで約92.5ml分<br>70℃でまず粉を溶かす</div>
+        </div>
+        <div class="step-card cool">
+          <div class="step-head"><span class="step-pill">STEP 2</span> 湯冷まし</div>
+          <div class="step-ml"><span id="coolMl" style="font-size:34px;font-weight:800;margin:0;">46.9</span><span>ml</span></div>
+          <div class="spoon-box" id="coolSpoon">大さじ3杯＋小さじ0.5杯</div>
+          <div class="step-sub" id="coolSub">スプーンで約47.5ml分<br>常温をあとから足す</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 手動スライダー -->
+    <div class="card">
+      <div class="section-label">比率を手動で調整</div>
+      <div class="slider-labels">
+        <div class="s-hot"><span class="s-tag">お湯</span><span id="hotPctText">66.3%</span></div>
+        <div class="s-cool"><span class="s-tag">湯冷まし</span><span id="coolPctText">33.7%</span></div>
+      </div>
+      <input type="range" id="ratioSlider" min="20" max="90" step="0.1" value="66.3" oninput="onSlide(this.value)" />
+    </div>
+
+    <div class="footer-note">
+      合計量＝完成量×0.87（粉の分、水は少なめ）／大さじ15ml・小さじ5ml<br>
+      粉を溶かすお湯は70℃以上が目安。最後は手首の内側で温度確認を。
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = [30, 40, 50, 60, 80, 100, 120, 140, 160, 180, 200];
+    const BASE_RATIO = 56.3;
+
+    let state = {
+      milk: 160,
+      temp: 70,
+      cool: 'room',
+      hotPct: 66.3,
+      manual: false
+    };
+
+    const presetEl = document.getElementById('presets');
+    PRESETS.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'pill' + (v === state.milk ? ' active' : '');
+      btn.textContent = v + 'ml';
+      btn.onclick = () => {
+        state.milk = v;
+        render();
+      };
+      presetEl.appendChild(btn);
+    });
+
+    function changeMilk(delta) {
+      state.milk = Math.min(300, Math.max(20, state.milk + delta));
+      render();
+    }
+
+    function calcAutoRatio() {
+      let r = BASE_RATIO;
+      const parts = [`基準${BASE_RATIO}%`];
+      if (state.temp === 70) { r += 10; parts.push('70℃で+10'); }
+      if (state.temp === 98) { r -= 5; parts.push('98℃で-5'); }
+      if (state.cool === 'fridge') { r += 5; parts.push('冷蔵で+5'); }
+      return { ratio: Number(r.toFixed(1)), desc: parts.join('、') };
+    }
+
+    function selectTemp(t) {
+      state.temp = t;
+      state.manual = false;
+      state.hotPct = calcAutoRatio().ratio;
+      render();
+    }
+
+    function selectCool(c) {
+      state.cool = c;
+      state.manual = false;
+      state.hotPct = calcAutoRatio().ratio;
+      render();
+    }
+
+    function onSlide(val) {
+      state.manual = true;
+      state.hotPct = Number(val);
+      render();
+    }
+
+    function toSpoons(ml) {
+      const rounded = Math.round(ml / 2.5) * 2.5;
+      const tbsp = Math.floor(rounded / 15);
+      const rem = rounded - tbsp * 15;
+      const tsp = rem / 5;
+      const parts = [];
+      if (tbsp > 0) parts.push(`大さじ${tbsp}杯`);
+      if (tsp > 0) parts.push(`小さじ${tsp % 1 === 0 ? tsp : tsp.toFixed(1)}杯`);
+      if (parts.length === 0) parts.push('小さじ0杯');
+      return { text: parts.join('＋'), approx: rounded.toFixed(1) };
+    }
+
+    function render() {
+      document.getElementById('milkVal').textContent = state.milk;
+      [...presetEl.children].forEach((b, i) => {
+        b.classList.toggle('active', PRESETS[i] === state.milk);
+      });
+
+      document.querySelectorAll('.temp-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.temp) === state.temp);
+      });
+      document.querySelectorAll('.cool-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.cool === state.cool);
+      });
+
+      const auto = calcAutoRatio();
+      const badge = document.getElementById('modeBadge');
+      const note = document.getElementById('formulaNote');
+      if (state.manual) {
+        badge.textContent = '手動で調整中';
+        note.innerHTML = `手動設定 → お湯 <strong>${state.hotPct.toFixed(1)}%</strong>（温度ボタンで自動に戻ります）`;
+      } else {
+        badge.textContent = '黄金比で自動計算中';
+        note.innerHTML = `黄金比 ${auto.desc} → お湯 <strong>${state.hotPct.toFixed(1)}%</strong>`;
+      }
+
+      const totalWater = state.milk * 0.87;
+      const hotMl = totalWater * (state.hotPct / 100);
+      const coolMl = totalWater - hotMl;
+      const coolPct = 100 - state.hotPct;
+
+      document.getElementById('totalWater').textContent = totalWater.toFixed(1);
+      document.getElementById('hotMl').textContent = hotMl.toFixed(1);
+      document.getElementById('coolMl').textContent = coolMl.toFixed(1);
+
+      const hs = toSpoons(hotMl);
+      const cs = toSpoons(coolMl);
+      document.getElementById('hotSpoon').textContent = hs.text;
+      document.getElementById('hotSub').innerHTML = `スプーンで約${hs.approx}ml分<br>${state.temp}℃でまず粉を溶かす`;
+      document.getElementById('coolSpoon').textContent = cs.text;
+      document.getElementById('coolSub').innerHTML = `スプーンで約${cs.approx}ml分<br>${state.cool === 'room' ? '常温' : '冷蔵'}をあとから足す`;
+
+      const hotWidth = 87 * (state.hotPct / 100);
+      const coolWidth = 87 * (coolPct / 100);
+      document.getElementById('barHot').style.width = hotWidth + '%';
+      document.getElementById('barCool').style.width = coolWidth + '%';
+
+      document.getElementById('hotPctText').textContent = state.hotPct.toFixed(1) + '%';
+      document.getElementById('coolPctText').textContent = coolPct.toFixed(1) + '%';
+
+      const slider = document.getElementById('ratioSlider');
+      slider.value = state.hotPct;
+      const p = ((state.hotPct - 20) / (90 - 20)) * 100;
+      slider.style.background = `linear-gradient(to right, var(--orange) 0%, var(--orange) ${p}%, var(--blue) ${p}%, var(--blue) 100%)`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
